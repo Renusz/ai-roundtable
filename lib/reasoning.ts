@@ -1,3 +1,5 @@
+import { asRecord } from './shared-utils';
+
 export type ReasoningTemplate = {
   name: string;
   prefix: string;
@@ -41,11 +43,6 @@ function toGlobalRegex(pattern: RegExp): RegExp {
 
 function normalizeWhitespace(value: string): string {
   return value.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== 'object') return null;
-  return value as Record<string, unknown>;
 }
 
 function isReasoningType(type: string): boolean {

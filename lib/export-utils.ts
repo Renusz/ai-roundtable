@@ -35,10 +35,6 @@ export interface ExportOptions {
   autoplayEnabled?: boolean;
 }
 
-// ============================================================================
-// FORMAT AS MARKDOWN
-// ============================================================================
-
 export function formatAsMarkdown(
   messages: ExportMessage[],
   options: ExportOptions = {},
@@ -80,10 +76,6 @@ export function formatAsMarkdown(
 
   return lines.join("\n");
 }
-
-// ============================================================================
-// FORMAT AS JSON
-// ============================================================================
 
 export function formatAsJSON(
   messages: ExportMessage[],
@@ -129,10 +121,6 @@ export function formatAsJSON(
   return JSON.stringify(exportData, null, 2);
 }
 
-// ============================================================================
-// FORMAT AS CLEAN SCRIPT (No timestamps, just speaker: content)
-// ============================================================================
-
 export function formatAsCleanScript(
   messages: ExportMessage[],
   options: ExportOptions = {},
@@ -155,10 +143,6 @@ export function formatAsCleanScript(
 
   return lines.join("\n");
 }
-
-// ============================================================================
-// FORMAT AS TIMESTAMPED SCRIPT
-// ============================================================================
 
 export function formatAsTimestampedScript(
   messages: ExportMessage[],
@@ -184,9 +168,7 @@ export function formatAsTimestampedScript(
   return lines.join("\n");
 }
 
-// ============================================================================
-// PHASE 2: SRT SUBTITLE FORMAT
-// ============================================================================
+// --- SRT Subtitle Format ---
 
 export function formatAsSRT(
   messages: ExportMessage[],
@@ -244,10 +226,6 @@ export function formatAsSRT(
   return lines.join("\n");
 }
 
-// ============================================================================
-// VTT FORMAT (WebVTT for web players)
-// ============================================================================
-
 export function formatAsVTT(
   messages: ExportMessage[],
   options: ExportOptions = {},
@@ -260,10 +238,6 @@ export function formatAsVTT(
 
   return `WEBVTT\n\n${vtt}`;
 }
-
-// ============================================================================
-// PHASE 3: HIGHLIGHTS ONLY EXPORT
-// ============================================================================
 
 export function formatHighlightsOnly(
   messages: ExportMessage[],
@@ -299,10 +273,6 @@ export function formatHighlightsOnly(
   return lines.join("\n");
 }
 
-// ============================================================================
-// DOWNLOAD HELPER
-// ============================================================================
-
 export function downloadAsFile(
   content: string,
   filename: string,
@@ -324,9 +294,7 @@ export function downloadAsFile(
   }, 100);
 }
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
+// --- Helper Functions ---
 
 function getSpeakerName(msg: ExportMessage): string {
   if (msg.speakerType === "user") return "User";
@@ -355,9 +323,6 @@ function formatSRTTime(ms: number): string {
 
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")},${String(milliseconds).padStart(3, "0")}`;
 }
-// ============================================================================
-// EXPORT TYPES
-// ============================================================================
 
 export type ExportFormat =
   | "markdown"
@@ -433,9 +398,7 @@ export function exportChat(
   }
 }
 
-// ============================================================================
-// FORMAT AS ANIMATED HTML REPLAY
-// ============================================================================
+// --- Animated HTML Replay ---
 
 export function formatAsAnimatedHTML(
   messages: ExportMessage[],

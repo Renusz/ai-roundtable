@@ -26,9 +26,7 @@ export interface FeatureDefinition {
  * This registry powers: gates, upgrade modal, feature comparison, settings UI
  */
 export const FEATURES = {
-  // ============================================================================
-  // ORCHESTRATION MODES
-  // ============================================================================
+  // --- Orchestration Modes ---
   MODE_COUNCIL: {
     id: 'mode.council',
     label: 'Council',
@@ -65,9 +63,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // RESPONSE STYLES
-  // ============================================================================
+  // --- Response Styles ---
   STYLE_SEQUENTIAL: {
     id: 'style.sequential',
     label: 'Sequential',
@@ -97,9 +93,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // AGENT CONFIGURATION
-  // ============================================================================
+  // --- Agent Configuration ---
   AGENT_DISPLAY_NAME: {
     id: 'agent.displayName',
     label: 'Display Names',
@@ -164,9 +158,7 @@ export const FEATURES = {
     isPro: false,
   },
 
-  // ============================================================================
-  // CHAT MANAGEMENT
-  // ============================================================================
+  // --- Chat Management ---
   CHAT_CREATE: {
     id: 'chat.create',
     label: 'Create Chat',
@@ -217,9 +209,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // EXPORT FEATURES
-  // ============================================================================
+  // --- Export Features ---
   EXPORT_MARKDOWN: {
     id: 'export.markdown',
     label: 'Markdown',
@@ -277,9 +267,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // MESSAGING FEATURES
-  // ============================================================================
+  // --- Messaging Features ---
   MESSAGE_STREAMING: {
     id: 'message.streaming',
     label: 'Real-time Streaming',
@@ -316,9 +304,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // PROVIDER MODES
-  // ============================================================================
+  // --- Provider Modes ---
   PROVIDER_API: {
     id: 'provider.api',
     label: 'API Mode (BYOK)',
@@ -334,9 +320,7 @@ export const FEATURES = {
     isPro: true,
   },
 
-  // ============================================================================
-  // CREDITS & PRICING
-  // ============================================================================
+  // --- Credits & Pricing ---
   CREDITS_PRICING_DISPLAY: {
     id: 'credits.pricingDisplay',
     label: 'Pricing Display',

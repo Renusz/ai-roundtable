@@ -4,6 +4,8 @@
  * Supports streaming responses via fetch + ReadableStream
  */
 
+import { sleep, asRecord } from './shared-utils';
+
 // OpenRouter API configuration
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_DEBUG = process.env.NEXT_PUBLIC_OPENROUTER_DEBUG === 'true';
@@ -61,15 +63,6 @@ function calculateCost(
 ): number {
     if (!pricing) return 0;
     return (promptTokens * pricing.prompt) + (completionTokens * pricing.completion);
-}
-
-function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-    if (!value || typeof value !== 'object') return null;
-    return value as Record<string, unknown>;
 }
 
 function buildAbortSignal(timeoutMs: number, externalSignal?: AbortSignal) {

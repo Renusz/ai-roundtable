@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    const chatsWithPolicy = chats.map((chat) => ({
+    const chatsWithPolicy = chats.map((chat: typeof chats[number]) => ({
       ...chat,
       policy: parseStoredChatPolicy(chat.policy),
     }));

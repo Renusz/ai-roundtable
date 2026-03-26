@@ -10,10 +10,6 @@
  * - Circuit breaker pattern
  */
 
-// =============================================================================
-// CONFIGURATION
-// =============================================================================
-
 export const API_CONFIG = {
   // Timeouts
   CONNECT_TIMEOUT_MS: 5000,      // 5 seconds to establish connection
@@ -29,10 +25,6 @@ export const API_CONFIG = {
   CIRCUIT_FAILURE_THRESHOLD: 5,  // Open circuit after 5 consecutive failures
   CIRCUIT_RESET_MS: 30000,       // Try again after 30 seconds
 } as const;
-
-// =============================================================================
-// TYPES
-// =============================================================================
 
 export interface FetchOptions extends RequestInit {
   timeout?: number;
@@ -59,17 +51,11 @@ export interface ApiError extends Error {
   correlationId?: string;
 }
 
-// =============================================================================
-// CORRELATION ID
-// =============================================================================
-
 export function generateCorrelationId(): string {
   return `req_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
-// =============================================================================
-// CIRCUIT BREAKER
-// =============================================================================
+// --- Circuit Breaker ---
 
 interface CircuitState {
   failures: number;
@@ -126,10 +112,6 @@ function recordFailure(url: string): void {
   circuits.set(key, circuit);
 }
 
-// =============================================================================
-// RETRYABLE STATUS CODES
-// =============================================================================
-
 const DEFAULT_RETRYABLE_CODES = [
   408, // Request Timeout
   429, // Too Many Requests
@@ -142,10 +124,6 @@ const DEFAULT_RETRYABLE_CODES = [
 function isRetryableStatus(status: number, retryOn: number[] = DEFAULT_RETRYABLE_CODES): boolean {
   return retryOn.includes(status);
 }
-
-// =============================================================================
-// ERROR MAPPING - User-friendly messages
-// =============================================================================
 
 export function createApiError(
   message: string,
@@ -202,10 +180,6 @@ export function createApiError(
   return error;
 }
 
-// =============================================================================
-// EXPONENTIAL BACKOFF WITH JITTER
-// =============================================================================
-
 function calculateBackoff(attempt: number, retryAfter?: number): number {
   // If server specified Retry-After, use it
   if (retryAfter) {
@@ -238,10 +212,6 @@ function parseRetryAfter(headers: Headers): number | undefined {
   return undefined;
 }
 
-// =============================================================================
-// FETCH WITH TIMEOUT
-// =============================================================================
-
 export async function fetchWithTimeout(
   url: string,
   options: RequestInit = {},
@@ -265,10 +235,6 @@ export async function fetchWithTimeout(
     clearTimeout(timeoutId);
   }
 }
-
-// =============================================================================
-// FETCH WITH RETRY - Main utility
-// =============================================================================
 
 export async function fetchWithRetry(
   url: string,
@@ -365,9 +331,7 @@ export async function fetchWithRetry(
   throw lastError || createApiError('Max retries exceeded', undefined, correlationId);
 }
 
-// =============================================================================
-// LOGGING UTILITIES - Secret redaction
-// =============================================================================
+// --- Logging Utilities ---
 
 const SENSITIVE_HEADERS = ['authorization', 'x-api-key', 'cookie', 'set-cookie'];
 const SECRET_PATTERN = /sk-or-[a-zA-Z0-9-]+/g;
@@ -392,10 +356,6 @@ export function safeLogHeaders(headers: Headers | Record<string, string>): Recor
   
   return safe;
 }
-
-// =============================================================================
-// REQUEST LOGGER
-// =============================================================================
 
 export interface RequestLogEntry {
   correlationId: string;

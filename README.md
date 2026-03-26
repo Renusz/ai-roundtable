@@ -28,6 +28,7 @@ A multi-agent AI group chat orchestrator. Run conversations with multiple LLM mo
 | LLM Provider | OpenRouter API |
 | Web Automation | Puppeteer Core |
 | Desktop | Tauri 2.9 |
+| Testing | Vitest |
 
 ## Prerequisites
 
@@ -59,6 +60,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+## Testing
+
+```bash
+# Run all tests
+npm test
+
+# Watch mode
+npm run test:watch
+```
+
 ## Desktop Build (Tauri)
 
 ```bash
@@ -82,18 +93,42 @@ npm run tauri:build
 ## Project Structure
 
 ```
-├── app/                # Next.js pages and API routes
-│   ├── api/            # Backend endpoints (chats, models, run, puppeteer)
-│   └── components/     # Page-specific components
-├── components/         # Shared React components
-│   └── ui/             # shadcn/ui primitives
-├── lib/                # Core logic
-│   ├── interceptors/   # Provider-specific API interceptors
-│   ├── puppeteer/      # Web UI automation
-│   └── runners/        # Agent execution runners
-├── prisma/             # Database schema and migrations
-├── src-tauri/          # Tauri desktop wrapper (Rust)
-└── public/             # Static assets
+├── app/                    # Next.js pages and API routes
+│   ├── api/
+│   │   ├── chats/          # Chat CRUD endpoints
+│   │   ├── run/            # Orchestration engine (SSE streaming)
+│   │   │   ├── route.ts    # Thin request dispatcher
+│   │   │   ├── pipelines/  # One module per orchestration mode
+│   │   │   ├── openrouter.ts
+│   │   │   ├── agent-selection.ts
+│   │   │   ├── prompt-builder.ts
+│   │   │   └── sse.ts
+│   │   ├── puppeteer/      # Web UI automation endpoint
+│   │   └── models/         # OpenRouter model listing
+│   └── components/         # Page-specific components
+├── components/             # Shared React components
+│   ├── ChatMessage.tsx     # Message bubble with markdown rendering
+│   ├── ChatSettings.tsx    # Orchestration mode & policy controls
+│   ├── ModelSelector.tsx   # Two-level provider → model picker
+│   ├── AgentPanel.tsx      # Agent configuration cards
+│   ├── Toast.tsx           # Notification component
+│   ├── CreditsWidget.tsx   # OpenRouter balance display
+│   └── ui/                 # shadcn/ui primitives
+├── lib/                    # Core business logic
+│   ├── __tests__/          # Unit tests (Vitest)
+│   ├── types.ts            # Shared TypeScript definitions
+│   ├── validation.ts       # Zod request schemas
+│   ├── pipeline-prompts.ts # Prompt builders for all modes
+│   ├── openrouter-client.ts # Client-side OpenRouter API
+│   ├── shared-utils.ts     # Common utilities (sleep, asRecord)
+│   ├── logo-resolver.ts    # Provider logo path resolver
+│   ├── interceptors/       # Network interception for Web UIs
+│   ├── puppeteer/          # Web UI automation providers
+│   └── i18n/               # Internationalization
+├── prisma/                 # Database schema and migrations
+├── src-tauri/              # Tauri desktop wrapper (Rust)
+└── public/                 # Static assets
+    └── ai-logos/           # Provider logo images
 ```
 
 See [DOCUMENTATION.md](DOCUMENTATION.md) for detailed architecture docs.

@@ -6,10 +6,6 @@
 
 import { z } from 'zod';
 
-// =============================================================================
-// AGENT CONFIG
-// =============================================================================
-
 export const AgentConfigSchema = z.object({
   id: z.string().optional(),
   modelId: z.string().min(1, 'Model ID is required'),
@@ -26,10 +22,6 @@ export const AgentConfigSchema = z.object({
   muted: z.boolean().optional(),
   responseLength: z.number().int().min(1).max(5).optional(),
 });
-
-// =============================================================================
-// CHAT POLICY
-// =============================================================================
 
 export const ChatPolicySchema = z.object({
   mode: z.enum([
@@ -96,20 +88,12 @@ export const ChatPolicySchema = z.object({
     .optional(),
 });
 
-// =============================================================================
-// RUN REQUEST
-// =============================================================================
-
 export const RunRequestSchema = z.object({
   chatId: z.string().uuid('Invalid chat ID'),
   userMessage: z.string().max(50000, 'Message too long').nullable().optional(),
   selectedAgents: z.array(AgentConfigSchema).min(1, 'At least one agent required'),
   policy: ChatPolicySchema,
 });
-
-// =============================================================================
-// CHAT CREATE/UPDATE
-// =============================================================================
 
 export const CreateChatSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -119,10 +103,6 @@ export const UpdateChatSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   agents: z.array(AgentConfigSchema).optional(),
 });
-
-// =============================================================================
-// VALIDATION HELPER
-// =============================================================================
 
 export interface ValidationResult<T> {
   success: boolean;

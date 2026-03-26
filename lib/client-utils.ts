@@ -7,10 +7,6 @@
  * - Debounce protection
  */
 
-// =============================================================================
-// ERROR MESSAGES - User-friendly translations
-// =============================================================================
-
 export function getUserFriendlyError(error: unknown): string {
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
@@ -68,9 +64,7 @@ export function getUserFriendlyError(error: unknown): string {
   return 'An unexpected error occurred.';
 }
 
-// =============================================================================
-// REQUEST CANCELLATION
-// =============================================================================
+// --- Request Cancellation ---
 
 /**
  * Creates an AbortController that automatically aborts after a timeout
@@ -124,10 +118,6 @@ class RequestRegistry {
 
 export const requestRegistry = new RequestRegistry();
 
-// =============================================================================
-// DEBOUNCE
-// =============================================================================
-
 /**
  * Creates a debounced version of a function
  */
@@ -161,9 +151,7 @@ export function throttle<T extends (...args: unknown[]) => unknown>(
   };
 }
 
-// =============================================================================
-// SSE STREAM HANDLING
-// =============================================================================
+// --- SSE Stream Handling ---
 
 export interface SSEOptions {
   onEvent: (eventType: string, data: unknown) => void;

@@ -1,3 +1,5 @@
+/** @deprecated Use lib/puppeteer/ providers instead. */
+
 /**
  * Web UI Runners - Index
  * Exports all runners and provides a unified factory
