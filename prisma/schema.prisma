@@ -1,0 +1,85 @@
+// Prisma schema for AI Roundtable
+// Database: SQLite (local file)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Chat {
+  id          String    @id @default(uuid())
+  title       String
+  policy      String?   // JSON serialized chat policy
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  isWebUIChat Boolean   @default(false)  // If true, chat is view-only when reopened
+  isPinned    Boolean   @default(false)  // Pinned chats appear at top
+  folder      String?   // Optional folder name for organization
+  // Summarization settings (per-chat, null = use global defaults)
+  summaryEnabled   Boolean  @default(true)
+  summaryInterval  Int?     // Override: messages between summaries (default: 10)
+  summaryWordLimit Int?     // Override: target summary word count (default: 200)
+  summaryPaused    Boolean  @default(false)
+  agents      Agent[]
+  messages    Message[]
+  runs        Run[]
+}
+
+model Agent {
+  id           String    @id @default(uuid())
+  chatId       String
+  modelId      String
+  displayName  String
+  systemPrompt String    @default("You are a helpful assistant.")
+  enabled      Boolean   @default(true)
+  color        String    @default("#dc2626")
+  chat         Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  messages     Message[]
+}
+
+model Message {
+  id               String   @id @default(uuid())
+  chatId           String
+  speakerType      String   // "user" | "agent" | "system"
+  agentId          String?
+  content          String
+  reasoning        String?
+  createdAt        DateTime @default(now())
+  roundIndex       Int      @default(0)
+  hidden           Boolean  @default(false)
+  // Token usage tracking
+  promptTokens     Int?
+  completionTokens Int?
+  totalTokens      Int?
+  estimatedCost    Float?   // Cost in USD
+  // Web UI provider info (for webui mode messages without Agent FK)
+  webUIProvider    String?  // "chatgpt" | "claude" | "gemini" | "deepseek" | "grok"
+  webUIDisplayName String?
+  webUIColor       String?
+  // Timing metadata for SRT/video export (Phase 2)
+  startTime        DateTime? // When message started streaming
+  endTime          DateTime? // When message finished
+  durationMs       Int?      // Duration in milliseconds
+  // Highlight metadata (Phase 3)
+  isHighlighted    Boolean  @default(false)
+  highlightLabel   String?  // "best", "clash", "funny", "insight", etc.
+  // Context summarization - rolling summary stored at this message point
+  summary          String?  // The cumulative summary at this point in chat
+  // File attachment (stored as JSON: {name, type, dataUrl})
+  attachment       String?  // JSON blob for attachment metadata and data URL
+  chat             Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  agent            Agent?   @relation(fields: [agentId], references: [id], onDelete: SetNull)
+}
+
+model Run {
+  id         String   @id @default(uuid())
+  chatId     String
+  trigger    String   // "user" | "continue"
+  roundCount Int
+  createdAt  DateTime @default(now())
+  chat       Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}

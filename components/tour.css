@@ -1,0 +1,182 @@
+/* ============================================
+   DRIVER.JS TOUR CUSTOM STYLING
+   Must be imported AFTER driver.js/dist/driver.css
+   ============================================ */
+
+/* Popover container - app-consistent styling */
+.driver-popover {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4) !important;
+  padding: 20px !important;
+  max-width: 320px !important;
+  font-family: inherit !important;
+}
+
+/* Title styling */
+.driver-popover-title {
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  margin-bottom: 10px !important;
+  padding-right: 24px !important;
+}
+
+/* Description styling */
+.driver-popover-description {
+  font-size: 0.95rem !important;
+  color: var(--muted-foreground) !important;
+  line-height: 1.6 !important;
+  margin-bottom: 20px !important;
+}
+
+/* Footer - flex column to put progress above buttons */
+.driver-popover-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-top: 8px !important;
+  border-top: 1px solid var(--border) !important;
+  padding-top: 16px !important;
+}
+
+/* Progress text - centered above buttons */
+.driver-popover-progress-text {
+  display: block !important;
+  text-align: center !important;
+  font-size: 0.8rem !important;
+  color: var(--muted-foreground) !important;
+  margin: 0 !important;
+  order: -1 !important;
+}
+
+/* Navigation buttons container - centered */
+.driver-popover-navigation-btns {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+/* Button base styling */
+.driver-popover-prev-btn,
+.driver-popover-next-btn {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 12px 24px !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  min-width: 90px !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.driver-popover-prev-btn:hover,
+.driver-popover-next-btn:hover {
+  opacity: 0.9 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Previous button - secondary style */
+.driver-popover-prev-btn {
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+}
+
+.driver-popover-prev-btn:hover {
+  background: var(--card-hover, var(--muted)) !important;
+}
+
+/* Close button */
+.driver-popover-close-btn {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  border: none !important;
+  font-size: 1.5rem !important;
+  cursor: pointer !important;
+  transition: color 0.2s ease !important;
+  padding: 4px !important;
+  line-height: 1 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.driver-popover-close-btn:hover {
+  color: var(--foreground) !important;
+}
+
+/* Popover arrow styling */
+.driver-popover-arrow {
+  display: none !important;
+}
+
+/* Highlight overlay - very light so content is visible */
+.driver-overlay {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Highlighted element - subtle highlight, no colored border */
+.driver-active-element {
+  position: relative !important;
+  z-index: 10001 !important;
+}
+
+/* Mobile-specific styles */
+@media (max-width: 768px) {
+  .driver-popover {
+    max-width: calc(100vw - 32px) !important;
+    padding: 24px !important;
+    margin: 16px !important;
+    border-radius: 20px !important;
+  }
+
+  .driver-popover-title {
+    font-size: 1.3rem !important;
+    margin-bottom: 12px !important;
+  }
+
+  .driver-popover-description {
+    font-size: 1.05rem !important;
+    margin-bottom: 24px !important;
+  }
+
+  .driver-popover-prev-btn,
+  .driver-popover-next-btn {
+    padding: 16px 32px !important;
+    font-size: 1.1rem !important;
+    min-width: 120px !important;
+    border-radius: 12px !important;
+  }
+
+  .driver-popover-progress-text {
+    font-size: 0.9rem !important;
+    margin-bottom: 4px !important;
+  }
+
+  .driver-popover-navigation-btns {
+    gap: 16px !important;
+  }
+
+  .driver-popover-footer {
+    gap: 16px !important;
+    padding-top: 20px !important;
+  }
+
+  .driver-popover-close-btn {
+    font-size: 1.75rem !important;
+    top: 16px !important;
+    right: 16px !important;
+  }
+}
