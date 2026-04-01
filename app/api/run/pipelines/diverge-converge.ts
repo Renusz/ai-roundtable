@@ -26,6 +26,9 @@ export async function runDivergeConvergePipeline(ctx: PipelineContext): Promise<
   } = ctx;
 
   runDebugLog(`[Diverge->Converge] Starting with ${enabledAgents.length} agents`);
+  if (policy.agentOrder !== 'parallel' && policy.agentOrder !== 'sequential') {
+    runDebugLog(`[Diverge->Converge] agentOrder="${policy.agentOrder}" is not applicable — diverge phase always runs in parallel`);
+  }
   const settings = policy.divergeConvergeSettings;
   const originalQuery = userMessage || '(Continue the discussion)';
 
@@ -57,7 +60,15 @@ export async function runDivergeConvergePipeline(ctx: PipelineContext): Promise<
 
   const runDiverge = async (agentConfig: AgentConfig) => {
     const agentInfo = agentMap.get(agentConfig.modelId);
-    if (!agentInfo) return null;
+    if (!agentInfo) {
+      runDebugLog(`[Diverge->Converge] Skipping ${agentConfig.displayName} — agent not found in agentMap`);
+      sendSSE(controller, 'agent_error', {
+        speakerType: 'agent',
+        content: `Agent "${agentConfig.displayName}" not found — skipped`,
+        agentId: agentConfig.modelId,
+      });
+      return null;
+    }
 
     sendSSE(controller, 'agent_start', {
       agentId: agentInfo.id,
@@ -149,18 +160,29 @@ export async function runDivergeConvergePipeline(ctx: PipelineContext): Promise<
     }
   };
 
-  const shouldThrottle = enabledAgents.some(isFreeAgent);
-  const batchSize = shouldThrottle ? 2 : enabledAgents.length;
-  const delayMs = shouldThrottle ? 400 : 0;
+  // Separate free and paid agents so free-tier throttling doesn't slow down paid agents
+  const freeAgents = enabledAgents.filter(isFreeAgent);
+  const paidAgents = enabledAgents.filter(a => !isFreeAgent(a));
 
-  for (let i = 0; i < enabledAgents.length; i += batchSize) {
-    const batch = enabledAgents.slice(i, i + batchSize);
+  // Run paid agents all at once (no throttle needed)
+  if (paidAgents.length > 0) {
+    const paidResults = await Promise.all(paidAgents.map(runDiverge));
+    paidResults.forEach(result => {
+      if (result) divergeResults.push(result);
+    });
+  }
+
+  // Run free agents in small batches with delay
+  const freeBatchSize = 2;
+  const freeDelayMs = 400;
+  for (let i = 0; i < freeAgents.length; i += freeBatchSize) {
+    const batch = freeAgents.slice(i, i + freeBatchSize);
     const batchResults = await Promise.all(batch.map(runDiverge));
     batchResults.forEach(result => {
       if (result) divergeResults.push(result);
     });
-    if (delayMs && i + batchSize < enabledAgents.length) {
-      await sleep(delayMs);
+    if (i + freeBatchSize < freeAgents.length) {
+      await sleep(freeDelayMs);
     }
   }
 

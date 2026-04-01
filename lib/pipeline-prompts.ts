@@ -287,13 +287,14 @@ export function buildTournamentIdeasPrompt(params: {
   originalQuery: string;
   ideasPerAgent?: number;
 }): string {
-  const { originalQuery } = params;
+  const { originalQuery, ideasPerAgent } = params;
+  const count = ideasPerAgent && ideasPerAgent >= 1 ? ideasPerAgent : 2;
 
   return `## User Prompt
 ${originalQuery}
 
 ## Task
-Propose distinct ideas/approaches for this prompt.
+Propose exactly ${count} distinct ideas/approaches for this prompt.
 Keep each idea concise and practical.
 Use a simple bullet list (no IDs).`;
 }
@@ -347,12 +348,16 @@ export function buildTournamentJudgePrompt(params: {
   originalQuery: string;
   finalistsText?: string;
   submissions?: NamedContent[];
+  topK?: number;
 }): string {
-  const { originalQuery, finalistsText, submissions } = params;
+  const { originalQuery, finalistsText, submissions, topK } = params;
   const submissionsText =
     submissions && submissions.length > 0
       ? joinNamedSections(submissions)
       : finalistsText || '[No submissions available]';
+  const topKNote = topK && topK >= 1
+    ? `\nHighlight the top ${topK} submission(s) as finalists.`
+    : '';
 
   return `## User Prompt
 ${originalQuery}
@@ -362,7 +367,7 @@ ${submissionsText}
 
 ## Task
 Rank every submission from best to worst by speaker name (not IDs).
-For each ranking entry, add a short reason.
+For each ranking entry, add a short reason.${topKNote}
 Then provide one concise improvement note per speaker.
 
 ## Output Format

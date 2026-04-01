@@ -31,6 +31,9 @@ export async function runCourtroomPipeline(ctx: PipelineContext): Promise<void> 
   } = ctx;
 
   runDebugLog(`[Courtroom] Starting pipeline with ${enabledAgents.length} agents`);
+  if (policy.agentOrder !== 'sequential') {
+    runDebugLog(`[Courtroom] agentOrder="${policy.agentOrder}" is ignored — courtroom always runs a fixed sequential flow`);
+  }
   const settings = policy.courtroomSettings;
   const originalQuery = userMessage || '(Continue the discussion)';
 

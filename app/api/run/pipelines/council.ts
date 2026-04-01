@@ -98,7 +98,17 @@ export async function runCouncilPipeline(ctx: PipelineContext): Promise<void> {
         policy,
         apiKey,
         agentConfig.pricing,
-        buildRetryNotifier(agentConfig)
+        buildRetryNotifier(agentConfig),
+        {
+          onToken: (token, fullContent) => {
+            sendSSE(controller, 'agent_token', {
+              agentId: agentInfo.id,
+              token,
+              fullContent,
+              councilStage: 'first_opinions',
+            });
+          },
+        }
       );
 
       // Save to database
@@ -237,7 +247,17 @@ export async function runCouncilPipeline(ctx: PipelineContext): Promise<void> {
         policy,
         apiKey,
         reviewer.agentConfig.pricing,
-        buildRetryNotifier(reviewer.agentConfig)
+        buildRetryNotifier(reviewer.agentConfig),
+        {
+          onToken: (token, fullContent) => {
+            sendSSE(controller, 'agent_token', {
+              agentId: agentInfo.id,
+              token,
+              fullContent,
+              councilStage: 'review',
+            });
+          },
+        }
       );
 
       const candidateIds = responsesToReview.map(r => r.anonymizedId);
@@ -350,7 +370,17 @@ export async function runCouncilPipeline(ctx: PipelineContext): Promise<void> {
       policy,
       apiKey,
       chairmanConfig.pricing,
-      buildRetryNotifier(chairmanConfig)
+      buildRetryNotifier(chairmanConfig),
+      {
+        onToken: (token, fullContent) => {
+          sendSSE(controller, 'agent_token', {
+            agentId: chairmanInfo.id,
+            token,
+            fullContent,
+            councilStage: 'final_response',
+          });
+        },
+      }
     );
 
     // Save final response

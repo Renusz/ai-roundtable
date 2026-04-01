@@ -94,7 +94,15 @@ export async function runTournamentPipeline(ctx: PipelineContext): Promise<void>
 
   const propose = async (agentConfig: AgentConfig) => {
     const agentInfo = agentMap.get(agentConfig.modelId);
-    if (!agentInfo) return;
+    if (!agentInfo) {
+      runDebugLog(`[Tournament][Round 1] Skipping ${agentConfig.displayName} — agent not found in agentMap`);
+      sendSSE(controller, 'agent_error', {
+        speakerType: 'agent',
+        content: `Agent "${agentConfig.displayName}" not found — skipped`,
+        agentId: agentConfig.modelId,
+      });
+      return;
+    }
 
     sendSSE(controller, 'agent_start', {
       agentId: agentInfo.id,
@@ -105,6 +113,7 @@ export async function runTournamentPipeline(ctx: PipelineContext): Promise<void>
     const prompt = applyResponseLength(
       buildTournamentIdeasPrompt({
         originalQuery,
+        ideasPerAgent: settings?.ideasPerAgent,
       }),
       agentConfig
     );
@@ -221,6 +230,7 @@ export async function runTournamentPipeline(ctx: PipelineContext): Promise<void>
         label: submission.agentInfo.displayName,
         content: submission.content,
       })),
+      topK: settings?.topK,
     }),
     judge
   );
@@ -301,7 +311,15 @@ export async function runTournamentPipeline(ctx: PipelineContext): Promise<void>
 
   const runFollowUp = async (agentConfig: AgentConfig) => {
     const agentInfo = agentMap.get(agentConfig.modelId);
-    if (!agentInfo) return;
+    if (!agentInfo) {
+      runDebugLog(`[Tournament][Follow-up] Skipping ${agentConfig.displayName} — agent not found in agentMap`);
+      sendSSE(controller, 'agent_error', {
+        speakerType: 'agent',
+        content: `Agent "${agentConfig.displayName}" not found — skipped`,
+        agentId: agentConfig.modelId,
+      });
+      return;
+    }
 
     sendSSE(controller, 'agent_start', {
       agentId: agentInfo.id,
@@ -322,12 +340,15 @@ export async function runTournamentPipeline(ctx: PipelineContext): Promise<void>
           content: submission.content,
         }));
 
-    const prompt = buildTournamentFollowUpPrompt({
-      speakerName: agentConfig.displayName,
-      originalQuery,
-      firstRoundSubmissions: ideasForPrompt,
-      judgeRanking: judgeRankingText || '[No ranking returned by judge]',
-    });
+    const prompt = applyResponseLength(
+      buildTournamentFollowUpPrompt({
+        speakerName: agentConfig.displayName,
+        originalQuery,
+        firstRoundSubmissions: ideasForPrompt,
+        judgeRanking: judgeRankingText || '[No ranking returned by judge]',
+      }),
+      agentConfig
+    );
 
     try {
       const response = await callOpenRouter(

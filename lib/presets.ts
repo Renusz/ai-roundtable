@@ -2,7 +2,7 @@
 // Mode tiles for top-level orchestration choices.
 
 import { ChatPolicy, DEFAULT_POLICY } from './types';
-import { FEATURES } from './feature-gates';
+import { FEATURES, PRO_FEATURE_IDS } from './feature-gates';
 
 export interface OrchestrationPreset {
   id: string;
@@ -94,25 +94,47 @@ export function getPresetById(id: string): OrchestrationPreset | undefined {
 }
 
 /**
- * Check if a preset is available (free or user has Pro)
+ * Check if a preset is available (free or user has Pro).
+ * Accepts an optional `isPro` flag indicating whether the user has Pro access.
  */
-export function isPresetAvailable(presetId: string): boolean {
+export function isPresetAvailable(presetId: string, isPro: boolean = false): boolean {
   const preset = getPresetById(presetId);
   if (!preset) return false;
-  return true;
+  // Free presets are always available
+  if (!preset.isPro) return true;
+  // Pro presets require Pro access
+  if (isPro) return true;
+  // Check feature gate if featureId is set
+  if (preset.featureId && PRO_FEATURE_IDS.has(preset.featureId)) {
+    return isPro;
+  }
+  return false;
 }
 
 /**
- * Apply a mode tile without clobbering the user's Standard knobs.
+ * Apply a mode tile. Resets mode-specific settings to defaults when switching
+ * modes to avoid stale config from a previous mode leaking through, while
+ * preserving user-tweaked generic knobs (temperature, responseLength, etc.).
  */
 export function applyPreset(presetId: string, currentPolicy: ChatPolicy): ChatPolicy {
   const preset = getPresetById(presetId);
   if (!preset) return currentPolicy;
 
+  // When switching modes, reset all mode-specific settings to defaults so
+  // stale values from the previous mode don't leak through.
+  const modeSpecificDefaults: Partial<ChatPolicy> = {
+    councilSettings: DEFAULT_POLICY.councilSettings,
+    divergeConvergeSettings: DEFAULT_POLICY.divergeConvergeSettings,
+    redTeamSettings: DEFAULT_POLICY.redTeamSettings,
+    courtroomSettings: DEFAULT_POLICY.courtroomSettings,
+    tournamentSettings: DEFAULT_POLICY.tournamentSettings,
+  };
+
   return {
-    ...DEFAULT_POLICY,
-    ...currentPolicy,
-    ...preset.policy,
+    ...DEFAULT_POLICY,        // Base defaults
+    ...currentPolicy,         // User's generic knobs (temperature, responseLength, etc.)
+    ...modeSpecificDefaults,  // Reset all mode-specific settings
+    ...preset.policy,         // Apply new preset (sets mode + any mode-specific overrides)
   } as ChatPolicy;
 }
 

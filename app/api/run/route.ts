@@ -228,7 +228,17 @@ export async function POST(request: NextRequest) {
 
         // Dispatch to the appropriate pipeline based on policy.mode
         const councilSettings = policy.councilSettings || body.councilSettings;
-        if (policy.mode === 'council' && councilSettings?.enabled && enabledAgents.length >= 2) {
+        if (policy.mode === 'council') {
+          if (!councilSettings?.enabled) {
+            sendSSE(controller, 'error', { error: 'Council mode requires councilSettings.enabled to be true.' });
+            closeSSE(controller);
+            return;
+          }
+          if (enabledAgents.length < 2) {
+            sendSSE(controller, 'error', { error: 'Council mode requires at least 2 enabled agents.' });
+            closeSSE(controller);
+            return;
+          }
           await runCouncilPipeline(ctx);
           return;
         }
